@@ -1,6 +1,6 @@
 # Firefish – Přehled úroků z investic
 
-**[Otevřít aplikaci](https://yosefik.github.io/firefish-dane/)**
+### [Otevřít aplikaci online](https://yosefik.github.io/firefish-dane/)
 
 Bezplatná aplikace pro přípravu podkladů k českému daňovému přiznání. Je určena fyzickým osobám, které investují prostřednictvím platformy Firefish mimo rámec podnikání.
 
