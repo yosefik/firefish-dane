@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="cs"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Firefish | Přehled úroků</title>
+<style>
+*{box-sizing:border-box}body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;margin:0;background:#f2f6f7;color:#17364a;font:15px/1.5 system-ui,sans-serif}
+main,header>div,.notes{max-width:1080px;margin:auto;padding:0 24px}header{background:#123349;color:white}header>div,.line{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header>div{padding-block:19px}strong{font-size:18px;display:flex;align-items:center;gap:12px}#offlineLink,#offlineState{font-size:14px;color:#b8e4de;font-weight:550}
+#offlineLink{display:inline-flex;align-items:center;gap:7px;text-decoration:none;padding:7px 0}
+#offlineLink:hover{color:white;text-decoration:underline;text-underline-offset:4px}
+#offlineLink[hidden]{display:none}
+main{width:100%;margin:0 auto;padding-top:44px}h1{font-size:clamp(28px,4vw,40px);letter-spacing:-.04em;margin:0}p{color:#516c7c;margin:5px 0 23px}h2{font-size:19px;margin:0}section{border:1px solid #d9e3e7;background:white;border-radius:17px;padding:26px;margin:20px 0;box-shadow:0 4px 14px #14364905}
+button,input,select{font:inherit;border:1px solid #c6d6dc;border-radius:9px;padding:11px 14px;color:inherit;background:white;max-width:100%}button{cursor:pointer;font-weight:650}button:hover{filter:brightness(.95)}:focus-visible{outline:3px solid #54c7bf}button.primary{color:white;background:#06746b;border-color:#06746b}button:disabled{opacity:.5;cursor:default}
+#drop{background:#f4fbfa;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:1.6px dashed #7ab7b2;padding:39px 16px;border-radius:12px;gap:10px}#drop.over{background:#d7f5eb}#drop svg{color:#06746b}small,.hint{color:#536e7e;font-size:13px}#source{overflow-wrap:anywhere;font-weight:bold}#sourceLine{margin-bottom:20px}.fields,.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:18px}.fields+.fields{margin-top:14px}.fields label{min-width:0}.fields label{font-size:14px;font-weight:600}.fields input,select{display:block;width:100%;margin-top:7px;font-weight:400}.stats{margin:23px 0;gap:1px;background:#d8e6e8;border-radius:10px;overflow:hidden}.stats div{min-width:0;overflow-wrap:anywhere;padding:16px;background:#f1f7f8}.stats.many div:last-child{grid-column:1/-1}.stats small{display:block}.stats div:last-child{background:#123349;color:white}.stats b{font-size:23px;display:block;font-variant-numeric:tabular-nums}.stats span{font-size:13px}
+.scroll{overflow:auto;max-height:510px;margin-top:18px}table{border-collapse:collapse;white-space:nowrap;width:100%;font-size:14px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:10px 12px;border-bottom:1px solid #e4ebee}th{position:sticky;top:0;background:#edf3f5;font-size:13px}th:first-child,td:first-child{text-align:left}th:nth-child(2),td:nth-child(2),th:nth-child(3),td:nth-child(3){text-align:center}th,td{font-variant-numeric:tabular-nums}td input{width:128px;text-align:right;padding:6px}td input.changed{background:#fff3ce}#error{color:#982c2c}#warning{color:#89520d;background:#fff6e2;padding:12px;border-radius:8px;margin:14px 0}#status{color:#06746b}footer{margin-top:auto;font-size:13px;color:#536e7e}.notes{padding-bottom:24px}[hidden]{display:none!important}
+#scrollHint{display:flex;align-items:center;gap:8px;margin:0;color:#05665e;font-size:14px;font-weight:500}
+#scrollHint svg{flex:none}
+#scrollHint:not([hidden])+.scroll{margin-top:8px}
+@media(min-width:681px){.stats.many:not(.four){grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:681px) and (max-width:953px){
+ .stats.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stats:not(.four),#rateFields{grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}
+}
+@media(max-width:680px){main{padding:23px 12px 0}.notes{padding-inline:12px}section{padding:16px}.fields,.stats{grid-template-columns:1fr}.stats div{padding:12px}.stats b{font-size:20px}header>div{gap:4px}#save{width:100%}}
+.self td{background:#fff4cc}.self small{display:block;color:#80520a}.self label{display:block;cursor:pointer;margin-top:5px;font-size:13px}.self input[type=checkbox]{width:17px;height:17px;vertical-align:middle;accent-color:#06746b}.self input:disabled+span{color:#665b45}#pending{margin-top:12px;background:#fff4cc;color:#684905;padding:12px;border-radius:8px;overflow-wrap:anywhere}details.hint{background:white;border-left:4px solid #06746b;padding:15px 20px;font-size:14px}details.hint div{margin-top:10px}details.hint summary{cursor:pointer;font-size:16px;font-weight:650;color:#123349}details.hint summary::marker{color:#06746b}details.hint a{display:inline-block;margin-top:8px;color:#07695f}
+.self input[aria-invalid=true]{border:2px solid #af3620}.self label:has(input:disabled){cursor:default}#fxInfo{background:#edf7f6;padding:12px 15px;border-radius:9px;margin-top:12px;font-size:14px}#fxInfo.manual{background:#fff4d8;color:#714810}#fxInfo a{color:#075b74;font-weight:600}.restoreRate{padding:5px 9px;margin:4px 0 4px 8px;font-size:13px}#rows td:last-child input:not([type=checkbox]){font-weight:700;color:#123349}
+.privacy{display:flex;align-items:flex-start;gap:10px;padding:15px 18px;background:#e4f5ef;border:1px solid #acdbcd;border-radius:13px;color:#114f46}
+.privacy strong{font-size:16px}.privacy em{display:block;font-size:14px;margin-top:3px}.privacy svg{flex:none;margin-top:3px;color:#06746b}
+#offlineNote{margin-top:9px;font-size:14px;font-weight:600}#offlineNote a{color:#05665e;text-underline-offset:3px}#offlineNote a:hover{color:#114f46}
+#rateFields input[aria-invalid=true],#rows input[aria-invalid=true]{border:2px solid #b22323;background:#fff0ee;color:#912222}
+#rows .badInterest{display:block;color:#9e211c;font-size:13px;font-weight:600;white-space:normal;max-width:210px;margin:3px 0 0 auto}
+#guide.problem{color:#97221e;font-weight:600;overflow-wrap:anywhere;flex:1 1 270px}
+.resetRow{display:flex;justify-content:flex-end;margin-top:18px;padding-top:16px;border-top:1px solid #d9e3e7}
+.resetRow button{display:inline-flex;align-items:center;gap:8px;font-size:14px}
+#reset{color:#99342d;border-color:#e9ccc8}
+#reset:hover{background:#fff4f2}
+#demo{color:#05665e;border-color:#94c8c0;font-size:14px}
+#demoInfo{background:#fff5d8;color:#654408;padding:12px 16px;border-radius:9px;margin-bottom:18px;font-size:14px}
+#hostingNote{margin-top:10px}#hostingNote a{color:#05665e;text-underline-offset:3px}
+.credit{padding:10px 12px;text-align:center;background:#123349;color:white;line-height:20px;font-weight:500;letter-spacing:.025em}.credit b{color:#77e0cb}
+</style>
+<header><div><strong><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#77e0cb" stroke-width="3" stroke-linecap="round"><path d="M4 26V15m8 11V9m8 17V16m8 10V4"/></svg>Firefish | Přehled úroků</strong><a id="offlineLink" href="./index.html" download="firefish-offline.html" title="Uloží čistou aplikaci bez vašich údajů. Stažený soubor otevřete v prohlížeči."><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>Stáhnout pro offline použití</a><span id="offlineState" hidden>Offline verze</span></div></header>
+<main><h1>Přehled úroků z investic</h1><p>Podklad pro sestavení daňového přiznání fyzických osob, které investují mimo rámec podnikání.<br><strong style="display:inline;font-size:inherit;color:#06746b">Podporované měny: CZK, EUR, CHF a PLN</strong></p>
+<aside class="privacy"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg><div><strong>Vaše data zůstávají ve vašem zařízení.</strong><em>Veškeré zpracování probíhá přímo ve vašem prohlížeči. Nahraný soubor ani jeho obsah se neodesílají na server a nejsou ukládány do databáze. Stránka nepoužívá analytické nástroje ani soubory cookies. Aplikace si vaše údaje neuchovává pro další návštěvu.</em>
+<div id="offlineNote" hidden>Aplikaci si můžete také <a href="./index.html" download="firefish-offline.html">stáhnout do počítače</a> a používat ji zcela offline, bez připojení k internetu.</div>
+</div></aside>
+<noscript>Pro zpracování výpisu povolte JavaScript.</noscript>
+<input hidden id="file" type="file" accept=".csv,text/csv">
+<section id="upload"><div id="drop"><svg width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 32V6m-10 10L24 6l10 10M6 29v9q0 4 4 4h28q4 0 4-4v-9"/></svg><h2>Přetáhněte sem výpis ve formátu CSV</h2><button class="primary" id="pick">Vybrat soubor</button><button type="button" id="demo">Vyzkoušet na ukázkových datech</button><div>Výpis ve formátu CSV stáhnete ze svého účtu na platformě Firefish.<br><b>Můj účet → Exporty → Export investic → Stáhnout</b></div><small>Maximální velikost souboru je 10 MB.</small></div></section>
+<p id="error" role="alert"></p>
+<div id="work" hidden>
+<section><div class="line" id="sourceLine"><span id="source"></span></div>
+<div id="demoInfo" role="status" hidden><b>Ukázková data</b> · Investice jsou smyšlené. Ukázkový soubor slouží pouze k vyzkoušení aplikace.<span id="demoTip"> U investice DEMO-005 zkuste zadat úrok 30 EUR a zaškrtnout „Zahrnout do přehledu“.</span></div>
+<div class="fields"><label>Rok ukončení<select id="year"></select></label><label>Jméno poplatníka (volitelné)<input id="name" maxlength="58" autocomplete="off"></label></div>
+<div class="fields" id="rateFields" hidden>
+<label id="fieldEUR">Jednotný kurz (Kč za 1 EUR)<input id="rateEUR" inputmode="decimal" placeholder="Zadejte jednotný kurz" autocomplete="off"></label>
+<label id="fieldCHF">Jednotný kurz (Kč za 1 CHF)<input id="rateCHF" inputmode="decimal" placeholder="Zadejte jednotný kurz" autocomplete="off"></label>
+<label id="fieldPLN">Jednotný kurz (Kč za 1 PLN)<input id="ratePLN" inputmode="decimal" placeholder="Zadejte jednotný kurz" autocomplete="off"></label>
+</div>
+<div id="fxInfo" hidden><span id="fxMsg" role="status"></span> <a id="fxLink" target="_blank" rel="noopener noreferrer"></a>
+<button class="restoreRate" id="restoreEUR" type="button" hidden>Obnovit kurz EUR podle GFŘ</button>
+<button class="restoreRate" id="restoreCHF" type="button" hidden>Obnovit kurz CHF podle GFŘ</button>
+<button class="restoreRate" id="restorePLN" type="button" hidden>Obnovit kurz PLN podle GFŘ</button>
+</div>
+<div id="warning" role="status" style="white-space:pre-line;overflow-wrap:anywhere;max-height:210px;overflow:auto" hidden></div><div id="pending" role="status" hidden><b>Vlastní likvidace (Self-liquidation)</b> – <span id="pendingText"></span></div><div class="stats" id="stats">
+<div><span>Přijaté úroky v korunách</span><b id="cz"></b></div>
+<div id="cardEUR" hidden><span>Přijaté úroky v EUR</span><b id="sumEUR"></b><small id="valueEUR"></small></div>
+<div id="cardCHF" hidden><span>Přijaté úroky v CHF</span><b id="sumCHF"></b><small id="valueCHF"></small></div>
+<div id="cardPLN" hidden><span>Přijaté úroky v PLN</span><b id="sumPLN"></b><small id="valuePLN"></small></div>
+<div><span>Dílčí základ daně dle § 8 – Firefish</span><b id="total"></b></div></div>
+<div class="line"><span role="status" id="guide" class="hint"></span><button class="primary" id="save">Exportovat do Excelu (.xlsx)</button></div><div id="status" role="status"></div>
+<div class="resetRow"><button id="reset" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 14q0 1 1 1h10q1 0 1-1l1-14M10 10v7m4-7v7"/></svg><span id="resetLabel">Odebrat výpis</span></button></div>
+</section>
+<section><h2 id="count"></h2>
+
+<p class="hint">Přehled zahrnuje investice se stavem <b>CLOSED</b> nebo <b>LIQUIDATED</b>, které byly ukončeny ve vybraném roce. V případě vlastní likvidace (<b>Self-liquidation</b>) zadejte a potvrďte výši přijatého úroku ručně.</p>
+<p class="hint">U ostatních investic se úrok vypočítá automaticky jako rozdíl mezi částkou ke splacení a jistinou. Jeho výši ověřte podle skutečně přijaté platby a případně upravte v posledním sloupci. Částky jsou uvedeny v měně dané investice.</p>
+<p id="scrollHint" hidden><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>Pro zobrazení všech údajů posuňte tabulku do strany.</p>
+<div class="scroll" id="tableScroll"><table><thead><tr><th>ID investice</th><th>Datum ukončení</th><th>Měna</th><th>Jistina</th><th>Ke splacení</th><th>Přijatý úrok</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="resetRow" id="undoRow" hidden><button id="undo" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 10l6 6M3 10h11a7 7 0 0 1 7 7v3"/></svg>Zrušit ruční úpravy</button></div>
+</section></div>
+<details class="hint" style="margin:16px 0"><summary>Jak se započítávají likvidace?</summary>
+<div><b>Firefish liquidation</b> – Firefish vám vyplatí částku v měně půjčky. Úrok se započítá automaticky. Jeho výši ověřte podle skutečně přijaté platby.</div>
+<div><b>Self-liquidation</b> (ve výpisu <b>Self-managed</b>) – zástavu obdržíte v BTC. Ve žlutě označeném řádku zadejte pouze výši přijatého úroku v měně půjčky (CZK, EUR, CHF nebo PLN). Celkovou hodnotu zástavy nezadávejte.</div>
+<div>Zaškrtněte políčko <b>Zahrnout do přehledu</b>. Teprve poté se investice započítá do celkového součtu a zahrne do exportu do Excelu. Po změně částky ji znovu potvrďte.</div>
+<div>Za správné stanovení výše přijatého úroku při vypořádání v BTC odpovídá uživatel. V případě pochybností doporučujeme konzultaci s daňovým poradcem.</div><a href="https://docs.firefish.io/cs/faq/investing" target="_blank" rel="noopener noreferrer">Podrobnosti u Firefish</a></details>
+</main>
+<footer><div class="notes">Exportovaný soubor obsahuje pouze údaje za vybraný rok. Výpočet počítá s nulovými výdaji. Čísla účtů ani adresy peněženek se do souboru neukládají.<div style="margin-top:10px"><em>Tento nástroj je nezávislou aplikací a není oficiálním produktem platformy Firefish. Vygenerovaný přehled slouží pouze jako informativní podklad pro sestavení daňového přiznání a nenahrazuje daňové poradenství. Před podáním daňového přiznání ověřte správnost a úplnost uvedených údajů.</em></div>
+<div id="hostingNote" hidden>Online verze aplikace je provozována prostřednictvím služby GitHub Pages, která z bezpečnostních důvodů zaznamenává IP adresy návštěvníků. Více informací naleznete v <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">zásadách ochrany osobních údajů společnosti GitHub</a>.</div>
+</div>
+<div class="credit">Bezplatná aplikace · <b>Yosefik</b></div></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), fmt=new Intl.NumberFormat('cs-CZ',{minimumFractionDigits:2,maximumFractionDigits:2});
+const onlineVersion=['http:','https:'].includes(document.location?.protocol);
+$('offlineNote').hidden=!onlineVersion;
+$('hostingNote').hidden=!onlineVersion;
+if(document.location?.protocol==='file:'){
+ $('offlineLink').hidden=true;
+ $('offlineState').hidden=false;
+}
+const money=n=>fmt.format(n/100);
+// Ověřené jednotné kurzy podle zdaňovacího roku. Nový pokyn doplňte po kontrole PDF.
+// Kurzy v Kč za 1 jednotku. Data jsou dostupná i bez připojení k internetu.
+const foreign=['EUR','CHF','PLN'];
+const officialRates={
+ 2023:{EUR:23.97,CHF:24.69,PLN:5.31,ref:'GFŘ-D-63',pdf:'Pokyn_GFR-D-63.pdf#page=3'},
+ 2024:{EUR:25.16,CHF:26.40,PLN:5.85,ref:'GFŘ-D-66',pdf:'Pokyn_GFR-D-66.pdf#page=2'},
+ 2025:{EUR:24.66,CHF:26.33,PLN:5.82,ref:'GFŘ-D-75',pdf:'Pokyn_GFR_D-75_podpis.pdf#page=2'}
+};
+const rateText=value=>value.toFixed(2).replace('.',',');
+function loadRates(year){
+ const ref=officialRates[year];
+ for(const code of foreign){
+  const input=$('rate'+code);
+  input.value=rates[year]?.[code]??(ref?rateText(ref[code]):'');
+ }
+}
+function rateInfo(active){
+ const y=Number($('year').value),ref=officialRates[y],info=$('fxInfo'),link=$('fxLink');
+ info.hidden=$('rateFields').hidden=!active.length;
+ $('stats').classList.toggle('many',active.length>=2);
+ $('stats').classList.toggle('four',active.length===3);
+ const changed=[];
+ for(const code of foreign){
+  const visible=active.includes(code),input=$('rate'+code);
+  $('field'+code).hidden=$('card'+code).hidden=input.disabled=!visible;
+  const manual=visible&&ref&&cents(input.value)!==cents(rateText(ref[code]));
+  $('restore'+code).hidden=!manual;
+  if(manual)changed.push(code)
+ }
+ if(!active.length)return;
+ info.classList.toggle('manual',!ref||changed.length>0);
+ if(ref){
+  const values=active.map(code=>'1 '+code+' = '+rateText(ref[code])+' Kč').join(', ');
+  $('fxMsg').textContent=(changed.length?'Vlastní zadání pro '+changed.join(', ')+'. ':'')+'Podle GFŘ za rok '+y+' platí '+values+'.';
+  link.href='https://financnisprava.gov.cz/assets/cs/prilohy/d-sprava-dani-a-poplatku/'+ref.pdf;
+  link.textContent='Pokyn '+ref.ref+' (PDF)'
+ }else{
+  const openYear=y>=Number(new Intl.DateTimeFormat('en-US',{year:'numeric',timeZone:'Europe/Prague'}).format(new Date()));
+  $('fxMsg').textContent=openYear?'Rok '+y+' ještě neskončil. Jednotné kurzy zatím nebyly zveřejněny. Ručně zadané kurzy slouží pouze k odhadu.':'Pro rok '+y+' nemá tato verze ověřené kurzy. Ověřte je u Finanční správy a zadejte ručně. Pokyn hledejte v roce '+(y+1)+'.';
+  link.href='https://financnisprava.gov.cz/cs/dane/legislativa-a-metodika/pokyny-d/cleneni-podle-dani/dane-z-prijmu';link.textContent='Pokyny GFŘ'
+ }
+}
+for(const code of foreign){
+ $('rate'+code).oninput=()=>{
+  const y=$('year').value;
+  if(!rates[y])rates[y]={};
+  rates[y][code]=$('rate'+code).value;
+  refresh()
+ };
+ $('restore'+code).onclick=()=>{
+  const y=$('year').value;
+  if(rates[y])delete rates[y][code];
+  loadRates(y);refresh()
+ }
+}
+let data=[],list=[],excluded=[],rates={},seq=0;
+function csvError(record,field,message){
+ const where=record?'Záznam č. '+record:'Záhlaví CSV';
+ throw Error(where+(field?', sloupec „'+field+'“':'')+'. '+message)
+}
+function csv(text){
+ text=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/^(?:[ \t]*\n)+/,'');
+ // Oddělovače uvnitř názvů sloupců neovlivní rozpoznání formátu.
+ const counts=new Map([[',',0],[';',0],['\t',0]]);
+ let quoted=false;
+ for(const c of text){
+  if(c==='"')quoted=!quoted;
+  else if(!quoted&&c==='\n')break;
+  else if(!quoted&&counts.has(c))counts.set(c,counts.get(c)+1)
+ }
+ const sep=[...counts].sort((a,b)=>b[1]-a[1])[0][0];
+ const rows=[];
+ let row=[],v='',afterQuote=false;
+ quoted=false;
+ const fail=msg=>csvError(rows.length,rows[0]?.[row.length]||'#'+(row.length+1),msg);
+ for(let i=0;i<=text.length;i++){
+  const c=text[i]??'\n';
+  if(quoted){
+   if(c!=='"')v+=c;
+   else if(text[i+1]==='"'){v+='"';i++}
+   else{quoted=false;afterQuote=true}
+  }else if(c===sep||c==='\n'){
+   if(row.length>=300)fail('Výpis obsahuje více než 300 sloupců.');
+   row.push(v.trim());v='';afterQuote=false;
+   if(c==='\n'){if(row.some(Boolean))rows.push(row);row=[]}
+  }else if(afterQuote){
+   if(c!==' '&&c!=='\t')fail('Za uzavíracími uvozovkami je neočekávaný znak.');
+  }else if(c==='"'){
+   if(v.trim())fail('Uvozovky mohou začínat pouze na začátku pole.');
+   v='';quoted=true
+  }else v+=c;
+ }
+ if(quoted)fail('Chybí uzavírací uvozovky.');
+ return rows
+}
+function date(s){
+ const m=/^(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})\.?$/.exec(s),iso=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+ if(!m&&!iso)return null;
+ const [y,mo,d]=m?[+m[3],+m[2],+m[1]]:[+iso[1],+iso[2],+iso[3]],t=new Date(Date.UTC(y,mo-1,d));
+ if(y<1900||t.getUTCFullYear()!=y||t.getUTCMonth()!=mo-1||t.getUTCDate()!=d)return null;
+ return {y,n:t.getTime()/86400000+25569,label:t.toLocaleDateString('cs-CZ',{timeZone:'UTC'})}
+}
+function number(s){s=s.trim().replace(/[ \u00a0\u202f]/g,'').replace(',','.');return /^-?\d+(?:\.\d+)?$/.test(s)?Number(s):NaN}
+function cents(s){
+ // Částky i kurz čteme přímo v setinách. Další nuly za desetinnou čárkou nevadí.
+ const m=/^(-?)(\d+)(?:[.,](\d{1,2})0*)?$/.exec(s.trim().replace(/[ \u00a0\u202f]/g,''));
+ if(!m)return NaN;
+ const n=Number(m[1]+m[2]+(m[3]||'').padEnd(2,'0'));
+ return Math.abs(n)<1e14?n:NaN
+}
+function convertHalere(minorUnits,rateHalere){
+ // Jediný přepočet součtu za měnu. Přesnou polovinu haléře zaokrouhlíme nahoru.
+ return Number((BigInt(minorUnits)*BigInt(rateHalere)+50n)/100n)
+}
+function parse(text){
+ const rows=csv(text),head=rows.shift()||[];
+ const fields=['Investment id','Start date','Maturity date','Interest rate','Currency','Investment amount','Amount due','Status','Closed at'];
+ const known=new Set([...fields,'Liquidation Method'].map(h=>h.toLowerCase()));
+ const columns=new Map();
+ for(const [j,label] of head.entries()){
+  const name=label.toLowerCase().replace(/\s+/g,' '),base=name.replace(/\s*\(.*\)$/,'');
+  const key=known.has(base)?base:name;
+  if(!key)continue;
+  if(columns.has(key))csvError(0,label,'Sloupec se opakuje na pozicích '+(columns.get(key)+1)+' a '+(j+1)+'. Vyberte původní výpis z Firefish.');
+  columns.set(key,j)
+ }
+ const idx=fields.map(label=>{
+  const j=columns.get(label.toLowerCase());
+  if(j===undefined)csvError(0,label,'Tento povinný sloupec chybí. Vyberte původní výpis z Firefish.');
+  return j
+ });
+ const ids=new Map(),methodCol=columns.get('liquidation method');
+ // Mezery smějí oddělovat jen celé trojice číslic v celočíselné části.
+ const numeric=/^-?(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)(?:[.,]\d+)?$/;
+ for(const [i,row] of rows.entries()){
+  if(row.length!==head.length)csvError(i+1,'','Počet polí ('+row.length+') neodpovídá záhlaví ('+head.length+'). Zkontrolujte oddělovače a uvozovky.');
+  const [id,start,end,rate,cur,amount,due,status,closed]=idx.map(j=>row[j]);
+  const fail=(field,msg)=>csvError(i+1,field,msg);
+  if(!status)fail('Status','Chybí stav investice.');
+  if(!['CLOSED','LIQUIDATED'].includes(status.toUpperCase())){if(status.toUpperCase()!=='ACTIVE')excluded.push({id,status,year:date(closed)?.y});continue}
+  // Jiné měny mohou mít více než dvě desetinná místa. Jejich částky nepřepočítáváme.
+  const currency=cur.toUpperCase();
+  if(currency&&currency!=='CZK'&&!foreign.includes(currency)){
+   excluded.push({id:id||'záznam č. '+(i+1),status:'nepodporovaná měna '+currency,year:date(closed)?.y});
+   continue
+  }
+  let self=false;
+  if(status.toUpperCase()==='LIQUIDATED'){
+   const method=(row[methodCol]||'').trim().toLowerCase().replace(/[ _-]+/g,' ');
+   if(!['firefish','firefish liquidation'].includes(method)){
+    self=['self managed','self liquidation','self managed liquidation'].includes(method);
+    if(!self){excluded.push({id:id||'záznam č. '+(i+1),status:method?'neznámý způsob likvidace':'chybí způsob likvidace',year:date(closed)?.y});
+    continue}
+   }
+  }
+  if(!id)fail('Investment id','Chybí ID investice.');
+  if(ids.has(id))fail('Investment id','Stejné ID má i záznam č. '+ids.get(id)+'.');
+  if(!cur)fail('Currency','Chybí měna investice.');
+  const a=date(start),b=date(end),c=date(closed);
+  if(!a)fail('Start date','Neplatné datum zahájení investice.');
+  if(!b)fail('Maturity date','Neplatné datum splatnosti.');
+  if(!c)fail('Closed at','Neplatné datum ukončení investice.');
+  if(b.n<a.n)fail('Maturity date','Datum splatnosti předchází zahájení investice.');
+  if(c.n<a.n)fail('Closed at','Datum ukončení předchází zahájení investice.');
+  const rateValue=rate.replace(/%$/,'').trim(),p=number(rateValue);
+  if(!numeric.test(rateValue)||!Number.isFinite(p))fail('Interest rate','Chybný zápis úrokové sazby. Příklad správného zápisu je 7,5 %.');
+  if(p<0)fail('Interest rate','Úroková sazba nesmí být záporná.');
+  const readAmount=(field,value)=>{
+   if(!value)fail(field,'Chybí částka.');
+   if(!numeric.test(value))fail(field,'Chybný zápis částky. Mezery mohou oddělovat pouze tisíce, například 53 000,50.');
+   const n=cents(value);
+   if(!Number.isFinite(n))fail(field,'Částka je příliš vysoká nebo má více než dvě desetinná místa.');
+   if(n<0)fail(field,'Částka nesmí být záporná.');
+   return n
+  };
+  const m=readAmount('Investment amount',amount),f=readAmount('Amount due',due);
+  ids.set(id,i+1);data.push({id,a,b,c,p,currency,m,f,self,confirmed:false,g:self?null:f-m});
+ }
+ if(!data.length&&!excluded.length)throw Error('Ve výpisu nejsou žádné ukončené investice.');
+ if(!data.length&&!excluded.some(r=>r.year))throw Error('Nelze určit rok ukončení. Zkontrolujte samostatně '+excluded.map(r=>r.id+' ('+r.status+')').join(', ')+'.');
+ data.sort((x,y)=>x.c.n-y.c.n)
+}
+const sampleCSV=`Investment id,Start date,Maturity date,Interest rate,Currency,Investment amount,Amount due,Status,Closed at,Liquidation Method
+DEMO-001,2023-10-12,2024-10-12,7,CZK,25000,26750,CLOSED,2024-10-12,Firefish
+DEMO-002,2024-01-15,2025-01-15,6,CZK,50000,53000,CLOSED,2025-01-15,Firefish
+DEMO-003,2024-03-08,2025-03-08,8,EUR,1000,1080,CLOSED,2025-03-01,Firefish
+DEMO-004,2024-08-20,2025-08-20,7.5,CZK,20000,21500,LIQUIDATED,2025-06-02,Firefish
+DEMO-005,2024-11-06,2025-11-06,6,EUR,500,530,LIQUIDATED,2025-09-10,Self-managed
+DEMO-006,2024-12-01,2025-12-01,5.5,CZK,15000,15825,CLOSED,2025-12-01,Firefish
+DEMO-007,2024-05-10,2025-05-10,5,CHF,1000,1050,CLOSED,2025-05-10,Firefish
+DEMO-008,2024-07-14,2025-07-14,6,PLN,5000,5300,CLOSED,2025-07-14,Firefish`;
+let demoMode=false;
+function clearAll(){
+ demoMode=false;
+ $('demoInfo').hidden=true;
+ $('resetLabel').textContent='Odebrat výpis';
+ $('save').textContent='Exportovat do Excelu (.xlsx)';
+ seq++;data=[];list=[];excluded=[];rates={};$('file').value='';$('work').hidden=true;$('upload').hidden=false;
+ for(const id of ['error','source','rows','year','warning','status','pendingText','count','guide','cz','total','fxMsg','fxLink'])$(id).replaceChildren();
+ for(const code of foreign){$('rate'+code).value='';$('sum'+code).textContent=$('value'+code).textContent=''}
+ $('name').value=''
+}
+async function load(file,sample=false){
+ if(!file)return;clearAll();const current=seq;
+ try{
+  if(file.size>10485760)throw Error('Soubor je větší než 10 MB.');
+  let text;
+  try{
+   const raw=await file.arrayBuffer();
+   if(seq!==current)return;
+   text=new TextDecoder('utf-8',{fatal:true}).decode(raw);
+  }catch{
+   if(seq!==current)return;
+   throw Error('Soubor se nepodařilo načíst. Použijte původní CSV výpis stažený z platformy Firefish bez dalších úprav.');
+  }
+  parse(text);
+  demoMode=sample;
+  $('source').textContent=sample?'Ukázkový výpis investic':file.name;
+  if(sample){
+   $('demoInfo').hidden=false;
+   $('resetLabel').textContent='Ukončit ukázku';
+   $('save').textContent='Exportovat ukázku do Excelu (.xlsx)';
+  }
+  for(const y of [...new Set([...data.map(r=>r.c.y),...excluded.map(r=>r.year).filter(Boolean)])].sort((a,b)=>b-a))$('year').add(new Option(y,y));
+  $('work').hidden=false;$('upload').hidden=true;display()
+ }catch(e){clearAll();$('error').textContent=e.message}
+}
+function interestError(r){
+ if(r.self&&!r.confirmed&&!(r.edit??'').trim())return '';
+ if(r.g<0)return 'Úrok nesmí být záporný.';
+ if(!Number.isSafeInteger(r.g))return 'Zadejte částku s nejvýše dvěma desetinnými místy.';
+ return ''
+}
+const tableScroll=$('tableScroll');
+function updateScrollHint(){
+ $('scrollHint').hidden=tableScroll.scrollWidth<=tableScroll.clientWidth;
+}
+if('ResizeObserver' in window){
+ const observer=new ResizeObserver(updateScrollHint);
+ observer.observe(tableScroll);
+ observer.observe(tableScroll.querySelector('table'));
+}else{
+ window.addEventListener('resize',updateScrollHint);
+}
+function hasInterestEdit(r){
+ return r.self ? r.confirmed || !!r.edit?.trim() : r.g!==r.f-r.m
+}
+function display(){
+ const year=+$('year').value;list=data.filter(r=>r.c.y===year);
+ $('demoTip').hidden=!demoMode||year!==2025;loadRates(year);
+ $('count').textContent='Ukončené investice ('+list.length+')';
+ const other=excluded.filter(r=>!r.year||r.year===year);
+ const otherYears=[...new Set(excluded.filter(r=>r.year&&r.year!==year).map(r=>r.year))];
+ $('warning').hidden=!other.length&&!otherYears.length;
+ $('warning').textContent=[other.length?'Mimo součet a Excel zůstávají následující položky. Zkontrolujte je samostatně.':'',...other.map(r=>r.id+' ('+r.status+(r.year?'':', chybí datum ukončení')+')'),otherYears.length?'Další vynechané položky najdete po výběru roku '+otherYears.join(', ')+'.':''].filter(Boolean).join('\n');
+ $('rows').replaceChildren();
+ for(const r of list){
+  const tr=$('rows').insertRow();
+  for(const v of [r.id,r.c.label,r.currency,money(r.m),money(r.f)])tr.insertCell().textContent=v;
+  const input=document.createElement('input');input.inputMode='decimal';input.setAttribute('aria-label','Přijatý úrok '+r.id);
+  const error=document.createElement('span');
+  error.className='badInterest';error.id='interest-error-'+tr.rowIndex;
+  input.setAttribute('aria-describedby',error.id);
+  function validateInterest(){
+   const msg=interestError(r);
+   error.textContent=msg;error.hidden=!msg;
+   input.setCustomValidity(msg);input.setAttribute('aria-invalid',String(!!msg));
+   return !msg
+  }
+  if(r.self){
+   tr.className='self';
+   const badge=document.createElement('small');badge.textContent='Self-liquidation';tr.cells[0].append(badge);
+   input.placeholder=r.currency;input.value=r.edit??'';
+   const label=document.createElement('label'),check=document.createElement('input'),caption=document.createElement('span');
+   check.type='checkbox';check.checked=r.confirmed;check.setAttribute('aria-label','Zahrnout do přehledu '+r.id);
+   caption.textContent=' Zahrnout do přehledu';
+   label.append(check,caption);tr.insertCell().append(input,label,error);
+   const validate=()=>{
+    check.disabled=!validateInterest()||!Number.isSafeInteger(r.g)||r.g<0;
+   };
+   validate();
+   input.oninput=()=>{r.edit=input.value;r.g=cents(r.edit);r.confirmed=check.checked=false;validate();refresh()};
+   check.onchange=()=>{r.confirmed=check.checked&&!check.disabled;refresh()};
+   continue
+  }
+  input.value=r.edit??money(r.g);input.classList.toggle('changed',hasInterestEdit(r));
+  input.oninput=()=>{r.edit=input.value;r.g=cents(input.value);input.classList.toggle('changed',hasInterestEdit(r));validateInterest();refresh()};
+  tr.insertCell().append(input,error);validateInterest()
+ }
+ refresh();
+ if(!('ResizeObserver' in window))updateScrollHint()
+}
+function included(r){return !r.self||(r.confirmed&&Number.isSafeInteger(r.g)&&r.g>=0)}
+function sums(currency){const rows=list.filter(r=>included(r)&&r.currency===currency);return [rows.length,...['m','f','g'].map(k=>rows.reduce((s,r)=>s+r[k],0))]}
+function refresh(){
+ $('undoRow').hidden=!list.some(hasInterestEdit);
+ const active=foreign.filter(code=>list.some(r=>r.currency===code&&included(r)));
+ rateInfo(active);
+ const waiting=list.filter(r=>!included(r));
+ $('pending').hidden=!waiting.length;
+ const verb=waiting.length===1?'není zahrnuta':'nejsou zahrnuty';
+ $('pendingText').textContent=waiting.length?'investice s ID '+waiting.map(r=>r.id).join(', ')+' zatím '+verb+' do celkového součtu ani do exportu do Excelu. V tabulce zadejte výši přijatého úroku a zaškrtněte políčko „Zahrnout do přehledu“.':'';
+ const invalid=list.filter(r=>interestError(r));
+ $('guide').classList.toggle('problem',invalid.length>0);
+ if(invalid.length){
+  const first=invalid[0];
+  $('guide').textContent='Investice '+first.id+' ('+first.currency+'). '+interestError(first)+' Zkontrolujte přijatou platbu a opravte označené pole.'+(invalid.length>1?' Počet chyb: '+invalid.length+'.':'');
+  $('cz').textContent=$('total').textContent='—';
+  for(const code of active){$('sum'+code).textContent='—';$('value'+code).textContent=''}
+  $('save').disabled=true;$('status').textContent='';return null
+ }
+ const cz=sums('CZK'),fx=[];
+ let err='';
+ if(!list.length)err='V tomto roce nejsou žádné položky pro automatický výpočet.';
+ else if(list.length===waiting.length)err='Pro export potvrďte alespoň jednu investici.';
+ // Nejvýše 15 platných číslic včetně haléřů i po exportu do Excelu.
+ const safe=n=>Number.isSafeInteger(n)&&n>=0&&n<1e15;
+ const overflow='Součet je příliš vysoký pro přesný výpočet v Excelu. Zkontrolujte částky a kurzy.';
+ if(!cz.every(safe))err=overflow;
+ $('cz').textContent=safe(cz[3])?money(cz[3])+' Kč':'—';
+ let total=cz[3];
+ for(const code of active){
+  const values=sums(code),input=$('rate'+code),rate=cents(input.value);
+  const validRate=rate>0&&rate<100000;
+  input.setAttribute('aria-invalid',String(!validRate));
+  $('sum'+code).textContent=safe(values[3])?money(values[3])+' '+code:'—';
+  $('value'+code).textContent='';
+  if(!values.every(safe)){err=overflow;continue}
+  if(!validRate){
+   if(!err)err='Zadejte jednotný kurz v Kč za 1 '+code+' s nejvýše dvěma desetinnými místy.';
+   continue
+  }
+  const converted=convertHalere(values[3],rate);
+  total+=converted;
+  if(!safe(total))err=overflow;
+  if(safe(converted))$('value'+code).textContent=money(converted)+' Kč';
+  fx.push({code,values,rate,converted})
+ }
+ $('total').textContent=err?'—':money(total)+' Kč';$('save').disabled=!!err;
+ $('guide').textContent=err||'Přehled počítá s nulovými výdaji.'+(fx.length?' Měnové kurzy lze upravit také v Excelu.':'');$('status').textContent='';
+ return err?null:{cz,fx,total}
+}
+$('demo').onclick=()=>load(new Blob([sampleCSV],{type:'text/csv'}),true);
+$('pick').onclick=()=>$('file').click();$('reset').onclick=()=>{
+ if(!window.confirm(demoMode?'Ukončit ukázku a zahodit úpravy ukázkových dat?':'Opravdu chcete odebrat výpis?\n\nOdstraní se také jméno poplatníka, zadané měnové kurzy a veškeré ruční úpravy za všechny roky.\n\nPůvodní soubor CSV a stažené soubory Excelu zůstanou ve vašem zařízení.'))return;
+ clearAll();
+ $('pick').focus();
+};
+function loadStatement(files){
+ if(!files?.length)return;
+ if(files.length>1){
+  seq++; // Zabrání dokončení dříve zahájeného importu po zobrazení chyby.
+  $('file').value='';
+  $('error').textContent='Vyberte prosím pouze jeden CSV výpis investic z platformy Firefish. Jeden výpis obsahuje investice za všechny roky.';
+  return
+ }
+ return load(files[0])
+}
+$('file').onchange=e=>loadStatement(e.target.files);
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('over')};$('drop').ondragleave=()=>$('drop').classList.remove('over');
+$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');return loadStatement(e.dataTransfer.files)};
+$('year').onchange=display;
+$('undo').onclick=()=>{
+ const year=$('year').value;
+ if(!window.confirm('Zrušit ruční úpravy úroků a potvrzení za rok '+year+'?\n\nU běžných investic se obnoví původní úroky. U vlastní likvidace (Self-liquidation) se vymažou zadané úroky a zruší se zaškrtnutí „Zahrnout do přehledu“.\n\nMěnové kurzy, jméno poplatníka a údaje za ostatní roky zůstanou beze změny.'))return;
+ for(const r of list){r.confirmed=false;r.g=r.self?null:r.f-r.m;delete r.edit}
+ display()
+};
+
+// ZIP bez komprese pro Open XML. Všechny položky vznikají v paměti.
+const encoder=new TextEncoder(),crcTable=Array.from({length:256},(_,x)=>{
+ for(let i=0;i<8;i++)x=(x>>>1)^((x&1)?0xedb88320:0);return x>>>0
+});
+function zip(files){
+ const body=[],dir=[];let offset=0,size=0;
+ function pack(...fields){const a=[];for(const [v,n] of fields)for(let i=0;i<n;i++)a.push(v>>>(8*i)&255);return new Uint8Array(a)}
+ for(const [path,xml] of Object.entries(files)){
+  const name=encoder.encode(path),bytes=encoder.encode(xml);let crc=-1;
+  for(const b of bytes)crc=(crc>>>8)^crcTable[(crc^b)&255];crc^=-1;
+  const fields=[[20,2],[0,2],[0,2],[0,2],[33,2],[crc,4],[bytes.length,4],[bytes.length,4],[name.length,2],[0,2]];
+  const h=pack([0x04034b50,4],...fields),d=pack([0x02014b50,4],[20,2],...fields,[0,2],[0,2],[0,2],[0,4],[offset,4]);
+  body.push(h,name,bytes);dir.push(d,name);offset+=h.length+name.length+bytes.length;size+=d.length+name.length
+ }
+ const n=dir.length/2,end=pack([0x06054b50,4],[0,4],[n,2],[n,2],[size,4],[offset,4],[0,2]);
+ return new Blob([...body,...dir,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})
+}
+const xml=s=>String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const styles="<styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\" xmlns:x14ac=\"http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac\" xmlns:x16r2=\"http://schemas.microsoft.com/office/spreadsheetml/2015/02/main\" xmlns:xr=\"http://schemas.microsoft.com/office/spreadsheetml/2014/revision\" mc:Ignorable=\"x14ac x16r2 xr\"><numFmts count=\"10\"><numFmt numFmtId=\"164\" formatCode=\"dd&quot;.&quot;mm&quot;.&quot;yyyy\"/><numFmt numFmtId=\"165\" formatCode=\"0.00000000\"/><numFmt numFmtId=\"166\" formatCode=\"0.00 &quot;Kč/EUR&quot;\"/><numFmt numFmtId=\"167\" formatCode=\"#,##0.00 &quot;Kč&quot;\"/><numFmt numFmtId=\"168\" formatCode=\"#,##0.00 &quot;Kč&quot;\"/><numFmt numFmtId=\"169\" formatCode=\"#,##0.00 &quot;EUR&quot;\"/><numFmt numFmtId=\"170\" formatCode=\"#,##0.00 &quot;CHF&quot;\"/><numFmt numFmtId=\"171\" formatCode=\"0.00 &quot;Kč/CHF&quot;\"/><numFmt numFmtId=\"172\" formatCode=\"#,##0.00 &quot;PLN&quot;\"/><numFmt numFmtId=\"173\" formatCode=\"0.00 &quot;Kč/PLN&quot;\"/></numFmts><fonts count=\"16\"><font><sz val=\"11\"/><name val=\"Helvetica Neue\"/></font><font><sz val=\"10\"/><color rgb=\"FF233B50\"/><name val=\"Helvetica Neue\"/></font><font><b/><sz val=\"14\"/><color rgb=\"FF233B50\"/><name val=\"Helvetica Neue\"/></font><font><i/><sz val=\"10\"/><color rgb=\"FF233B50\"/><name val=\"Helvetica Neue\"/></font><font><b/><sz val=\"10\"/><color rgb=\"FFFFFFFF\"/><name val=\"Helvetica Neue\"/></font><font><b/><sz val=\"10\"/><color rgb=\"FF233B50\"/><name val=\"Helvetica Neue\"/></font><font><sz val=\"11\"/><name val=\"Helvetica Neue\"/></font><font><b/><sz val=\"11\"/><name val=\"Helvetica Neue\"/><charset val=\"238\"/></font><font><b/><sz val=\"10\"/><color rgb=\"FF233B50\"/><name val=\"Helvetica Neue\"/></font><font><sz val=\"10\"/><color rgb=\"FF233B50\"/><name val=\"Helvetica Neue\"/></font><font><b/><sz val=\"10\"/><color rgb=\"FF233B50\"/><name val=\"Helvetica Neue\"/></font><font><b/><sz val=\"10\"/><color rgb=\"FFFFFFFF\"/><name val=\"Helvetica Neue\"/></font><font><b/><sz val=\"10\"/><color rgb=\"FFFFFFFF\"/><name val=\"Helvetica Neue\"/></font><font><sz val=\"10\"/><color rgb=\"FF233B50\"/><name val=\"Helvetica Neue\"/></font><font><b/><sz val=\"10\"/><color rgb=\"FF233B50\"/><name val=\"Helvetica Neue\"/></font><font><b/><sz val=\"10\"/><color rgb=\"FF233B50\"/><name val=\"Helvetica Neue\"/></font></fonts><fills count=\"14\"><fill><patternFill patternType=\"none\"/></fill><fill><patternFill patternType=\"gray125\"/></fill><fill><patternFill patternType=\"solid\"><fgColor rgb=\"FFFFFFFF\"/></patternFill></fill><fill><patternFill patternType=\"solid\"><fgColor rgb=\"FFEFF5F8\"/></patternFill></fill><fill><patternFill patternType=\"solid\"><fgColor rgb=\"FF233B50\"/></patternFill></fill><fill><patternFill patternType=\"solid\"><fgColor rgb=\"FFDCEBF1\"/></patternFill></fill><fill><patternFill patternType=\"none\"/></fill><fill><patternFill patternType=\"none\"/></fill><fill><patternFill patternType=\"solid\"><fgColor rgb=\"FFFFF2C9\"/></patternFill></fill><fill><patternFill patternType=\"solid\"><fgColor rgb=\"FF233B50\"/></patternFill></fill><fill><patternFill patternType=\"solid\"><fgColor rgb=\"FF233B50\"/></patternFill></fill><fill><patternFill patternType=\"none\"/></fill><fill><patternFill patternType=\"solid\"><fgColor rgb=\"FFDCEBF1\"/></patternFill></fill><fill><patternFill patternType=\"solid\"><fgColor rgb=\"FFDCEBF1\"/></patternFill></fill></fills><borders count=\"12\"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style=\"thin\"><color rgb=\"FF9EB8C6\"/></bottom><diagonal/></border><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom/><diagonal/></border><border><left style=\"thin\"><color rgb=\"FFC9D9E1\"/></left><right/><top/><bottom/><diagonal/></border><border><left style=\"thin\"><color rgb=\"FF506779\"/></left><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count=\"2\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\"><alignment vertical=\"center\"/></xf><xf numFmtId=\"0\" fontId=\"6\" fillId=\"0\" borderId=\"0\"><alignment vertical=\"center\"/></xf></cellStyleXfs><cellXfs count=\"43\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"><alignment vertical=\"center\"/></xf><xf numFmtId=\"0\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"1\" applyFont=\"1\"><alignment vertical=\"center\"/></xf><xf numFmtId=\"0\" fontId=\"2\" fillId=\"0\" borderId=\"1\" xfId=\"1\" applyFont=\"1\" applyBorder=\"1\"><alignment vertical=\"center\"/></xf><xf numFmtId=\"0\" fontId=\"1\" fillId=\"0\" borderId=\"1\" xfId=\"1\" applyFont=\"1\" applyBorder=\"1\"><alignment vertical=\"center\"/></xf><xf numFmtId=\"0\" fontId=\"3\" fillId=\"0\" borderId=\"0\" xfId=\"1\" applyFont=\"1\"><alignment vertical=\"center\"/></xf><xf applyAlignment=\"1\" numFmtId=\"0\" fontId=\"1\" fillId=\"2\" borderId=\"0\" xfId=\"1\" applyFont=\"1\" applyFill=\"1\"><alignment horizontal=\"left\" vertical=\"center\"/></xf><xf applyAlignment=\"1\" numFmtId=\"0\" fontId=\"1\" fillId=\"3\" borderId=\"0\" xfId=\"1\" applyFont=\"1\" applyFill=\"1\"><alignment horizontal=\"left\" vertical=\"center\"/></xf><xf numFmtId=\"0\" fontId=\"4\" fillId=\"4\" borderId=\"0\" xfId=\"1\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/></xf><xf applyAlignment=\"1\" numFmtId=\"4\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"1\" applyNumberFormat=\"1\" applyFont=\"1\"><alignment horizontal=\"right\" vertical=\"center\"/></xf><xf applyAlignment=\"1\" numFmtId=\"4\" fontId=\"5\" fillId=\"5\" borderId=\"0\" xfId=\"1\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\"><alignment horizontal=\"right\" vertical=\"center\"/></xf><xf applyAlignment=\"1\" numFmtId=\"4\" fontId=\"1\" fillId=\"2\" borderId=\"10\" applyBorder=\"1\" xfId=\"1\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\"><alignment horizontal=\"right\" vertical=\"center\"/></xf><xf applyAlignment=\"1\" numFmtId=\"4\" fontId=\"1\" fillId=\"3\" borderId=\"10\" applyBorder=\"1\" xfId=\"1\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\"><alignment horizontal=\"right\" vertical=\"center\"/></xf><xf numFmtId=\"4\" fontId=\"5\" fillId=\"2\" borderId=\"0\" xfId=\"1\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\"><alignment vertical=\"center\"/></xf><xf numFmtId=\"4\" fontId=\"5\" fillId=\"3\" borderId=\"0\" xfId=\"1\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\"><alignment vertical=\"center\"/></xf><xf applyAlignment=\"1\" numFmtId=\"164\" fontId=\"1\" fillId=\"2\" borderId=\"10\" applyBorder=\"1\" xfId=\"1\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/></xf><xf applyAlignment=\"1\" numFmtId=\"164\" fontId=\"1\" fillId=\"3\" borderId=\"10\" applyBorder=\"1\" xfId=\"1\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/></xf><xf applyAlignment=\"1\" numFmtId=\"10\" fontId=\"1\" fillId=\"2\" borderId=\"10\" applyBorder=\"1\" xfId=\"1\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\"><alignment horizontal=\"right\" vertical=\"center\"/></xf><xf applyAlignment=\"1\" numFmtId=\"10\" fontId=\"1\" fillId=\"3\" borderId=\"10\" applyBorder=\"1\" xfId=\"1\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\"><alignment horizontal=\"right\" vertical=\"center\"/></xf><xf numFmtId=\"165\" fontId=\"1\" fillId=\"2\" borderId=\"0\" xfId=\"1\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\"><alignment vertical=\"center\"/></xf><xf numFmtId=\"165\" fontId=\"1\" fillId=\"3\" borderId=\"0\" xfId=\"1\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\"><alignment vertical=\"center\"/></xf><xf numFmtId=\"0\" fontId=\"1\" fillId=\"2\" borderId=\"10\" applyBorder=\"1\" xfId=\"1\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/></xf><xf numFmtId=\"0\" fontId=\"1\" fillId=\"3\" borderId=\"10\" applyBorder=\"1\" xfId=\"1\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/></xf><xf numFmtId=\"0\" fontId=\"7\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"1\"><alignment vertical=\"center\"/></xf><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"><alignment vertical=\"center\"/></xf><xf numFmtId=\"0\" fontId=\"8\" fillId=\"6\" borderId=\"2\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment vertical=\"center\"/></xf><xf numFmtId=\"0\" fontId=\"9\" fillId=\"7\" borderId=\"3\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"left\" vertical=\"center\"/></xf><xf numFmtId=\"166\" fontId=\"10\" fillId=\"8\" borderId=\"4\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"right\" vertical=\"center\"/></xf><xf numFmtId=\"0\" fontId=\"11\" fillId=\"9\" borderId=\"5\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"left\" vertical=\"center\"/></xf><xf numFmtId=\"0\" fontId=\"12\" fillId=\"10\" borderId=\"6\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"right\" vertical=\"center\"/></xf><xf numFmtId=\"167\" fontId=\"13\" fillId=\"11\" borderId=\"7\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"right\" vertical=\"center\"/></xf><xf numFmtId=\"0\" fontId=\"14\" fillId=\"12\" borderId=\"8\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"left\" vertical=\"center\"/></xf><xf numFmtId=\"168\" fontId=\"15\" fillId=\"13\" borderId=\"9\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"right\" vertical=\"center\"/></xf><xf applyAlignment=\"1\" numFmtId=\"4\" fontId=\"5\" fillId=\"8\" borderId=\"10\" applyBorder=\"1\" xfId=\"1\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\"><alignment horizontal=\"right\" vertical=\"center\"/></xf><xf numFmtId=\"169\" fontId=\"13\" fillId=\"11\" borderId=\"7\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"right\" vertical=\"center\"/></xf><xf numFmtId=\"0\" fontId=\"4\" fillId=\"4\" borderId=\"0\" xfId=\"1\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"left\" vertical=\"center\"/></xf><xf numFmtId=\"0\" fontId=\"4\" fillId=\"4\" borderId=\"0\" xfId=\"1\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"right\" vertical=\"center\"/></xf><xf applyAlignment=\"1\" numFmtId=\"0\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"1\" applyFont=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/></xf><xf numFmtId=\"170\" fontId=\"13\" fillId=\"11\" borderId=\"7\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"right\" vertical=\"center\"/></xf><xf numFmtId=\"171\" fontId=\"10\" fillId=\"8\" borderId=\"4\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"right\" vertical=\"center\"/></xf><xf numFmtId=\"172\" fontId=\"13\" fillId=\"11\" borderId=\"7\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"right\" vertical=\"center\"/></xf><xf numFmtId=\"173\" fontId=\"10\" fillId=\"8\" borderId=\"4\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"right\" vertical=\"center\"/></xf><xf numFmtId=\"0\" fontId=\"4\" fillId=\"4\" borderId=\"11\" applyBorder=\"1\" xfId=\"1\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/></xf><xf applyAlignment=\"1\" numFmtId=\"4\" fontId=\"5\" fillId=\"5\" borderId=\"10\" applyBorder=\"1\" xfId=\"1\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\"><alignment horizontal=\"right\" vertical=\"center\"/></xf></cellXfs><cellStyles count=\"2\"><cellStyle name=\"Normal\" xfId=\"1\" xr:uid=\"{00000000-0005-0000-0000-000000000000}\"/><cellStyle name=\"Normální\" xfId=\"0\" builtinId=\"0\"/></cellStyles><dxfs count=\"0\"/><tableStyles count=\"0\" defaultTableStyle=\"TableStyleMedium2\" defaultPivotStyle=\"PivotStyleLight16\"/><extLst><ext xmlns:x14=\"http://schemas.microsoft.com/office/spreadsheetml/2009/9/main\" uri=\"{EB79DEF2-80B8-43e5-95BD-54CBDDF9020C}\"><x14:slicerStyles defaultSlicerStyle=\"SlicerStyleLight1\"/></ext><ext xmlns:x15=\"http://schemas.microsoft.com/office/spreadsheetml/2010/11/main\" uri=\"{9260A510-F301-46a8-8635-F512D64BE5F5}\"><x15:timelineStyles defaultTimelineStyle=\"TimeSlicerStyleLight1\"/></ext></extLst></styleSheet>";
+function workbook({cz,fx,total}){
+ if(list.some(r=>interestError(r)))throw Error('Zkontrolujte částky přijatých úroků.');
+ const selected=list.filter(included);
+ const groups=[{code:'CZK',values:cz},...fx];
+ const headerRow=10+groups.length,first=headerRow+1,last=headerRow+selected.length;
+ const k=last+2,income=k+2+3*fx.length,finish=income+5;
+ const y=$('year').value,person=$('name').value.trim();
+ const ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main',rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+ const head=['ID investice','Ukončení','Měna','Jistina','Ke splacení','Přijatý úrok','Úrok p. a.','Zahájení','Splatnost'];
+ const rows=[],merges=[];
+ function row(n,items,height=15){
+  const cells=items.map(([col,v,s,f])=>{
+   const tag='<c r="'+col+n+'" s="'+s+'"';
+   if(v===null)return tag+'/>';
+   if(typeof v==='string')return tag+' t="inlineStr"><is><t>'+xml(v)+'</t></is></c>';
+   if(!Number.isFinite(v))throw Error('Chybná číselná hodnota.');
+   return tag+'>'+(f?'<f>'+xml(f)+'</f>':'')+'<v>'+v+'</v></c>'
+  });
+  rows.push('<row r="'+n+'" ht="'+height+'" customHeight="1">'+cells.join('')+'</row>')
+ }
+ const cols='BCDEFGHIJ'.split('');
+ function merge(n,from='B',to='E'){merges.push('<mergeCell ref="'+from+n+':'+to+n+'"/>')}
+ row(1,[],7);
+ merge(2,'B','J');
+ row(2,cols.map((c,i)=>[c,i?null:(demoMode?'UKÁZKA – ':'')+'Přehled příjmů z kapitálového majetku za rok '+y,i?3:2]),24);
+ merge(3,'B','J');
+ row(3,[['B',demoMode?'Smyšlené údaje. Nepoužívejte k daňovému přiznání.':'Příloha k řádku č. 38 přiznání k dani z příjmů fyzických osob podle § 8 odst. 1 písm. g) zákona č. 586/1992 Sb., o daních z příjmů.',4]],19);
+ function detail(n,label,value){
+  merge(n,'B','C');merge(n,'D','J');row(n,[['B',label,24],['D',value,1]],16)
+ }
+ detail(4,'Poplatník:',person||null);
+ detail(5,'Platforma:','Firefish – investiční platforma zprostředkovávající P2P půjčky – www.firefish.io');
+ detail(6,'Provozovatel platformy:','Firefish Europe s.r.o., IČO 55 912 974 (Slovensko)');
+ row(7,[],7);
+ row(8,[...['Měna','Počet investic',null,'Jistina','Ke splacení','Přijaté úroky'].map((v,i)=>[cols[i],v,i===0?7:35])]);
+ for(const [index,{code,values}] of groups.entries()){
+  const i=9+index,range='$D$'+first+':$D$'+last;
+  const items=[['B',code,36],['C',values[0],1,'COUNTIF('+range+',B'+i+')']];
+  for(const [j,col] of ['E','F','G'].entries())items.push([col,values[j+1]/100,col==='G'?9:8,'SUMIF('+range+',$B'+i+','+col+first+':'+col+last+')']);
+  if(i===9 && selected.some(r=>r.self||r.g!==r.f-r.m)){
+   merge(i,'H','J');
+   items.push(['H','Žlutě zvýrazněné částky úroků byly zadány ručně.',4])
+  }
+  row(i,items)
+ }
+ row(headerRow-1,[],7);
+ row(headerRow,head.map((v,i)=>[cols[i],v,i===0?34:41]),19);
+ selected.forEach((r,j)=>{
+  const n=first+j,alt=j%2,changed=r.self||r.g!==r.f-r.m;
+  row(n,[['B',r.id,5+alt],['C',r.c.n,14+alt],['D',r.currency,20+alt],['E',r.m/100,10+alt],['F',r.f/100,10+alt],['G',r.g/100,changed?32:42,changed?null:'F'+n+'-E'+n],['H',r.p/100,16+alt],['I',r.a.n,14+alt],['J',r.b.n,14+alt]],14.1)
+ });
+ function summary(n,label,v,fmt,formula,band=25){
+  merge(n);
+  row(n,[['B',label,band],['C',null,band],['D',null,band],['E',null,band],['F',v,fmt,formula]],band===25?15:17)
+ }
+ row(k-1,[],7);
+ summary(k,'Položka','Částka',28,null,27);
+ summary(k+1,'Přijaté úroky v CZK',cz[3]/100,29,'G9');
+ const terms=['F'+(k+1)];
+ // Čísla stylů pro částku v původní měně a pro kurz Kč za jednu jednotku.
+ const fxStyles={EUR:[33,26],CHF:[37,38],PLN:[39,40]};
+ for(const [i,{code,values,rate,converted}] of fx.entries()){
+  const n=k+2+3*i,[amountStyle,rateStyle]=fxStyles[code];
+  summary(n,'Přijaté úroky v '+code,values[3]/100,amountStyle,'G'+(10+i));
+  summary(n+1,'Jednotný kurz '+code+'/CZK',rate/100,rateStyle);
+  // Oddělení celých jednotek a setin zachovává přesnost i u velkých součtů.
+  const units='ROUND(F'+n+'*100,0)',rh='ROUND(F'+(n+1)+'*100,0)';
+  const formula='(INT('+units+'/100)*'+rh+'+INT((MOD('+units+',100)*'+rh+'+50)/100))/100';
+  summary(n+2,'Přepočet úroků z '+code+' na CZK',converted/100,29,formula);
+  terms.push('F'+(n+2))
+ }
+ summary(income,'Celkové příjmy z úroků',total/100,31,terms.join('+'),30);
+ summary(income+1,'Uplatněné daňové výdaje',0,29);
+ summary(income+2,'Dílčí základ daně dle § 8 – Firefish',total/100,31,'F'+income+'-F'+(income+1),30);
+ row(finish-2,[],7);
+ merge(finish-1,'B','J');row(finish-1,[['B',demoMode?'Přehled byl sestaven ze smyšlených ukázkových dat.':'Přehled byl sestaven na základě výpisu investic z platformy Firefish.',4]],17);
+ merge(finish,'B','J');row(finish,[['B','V souvislosti s výše uvedenými příjmy z kapitálového majetku neuplatňuji žádné daňové výdaje.',4]],17);
+ // Šířky včetně rezervy pro filtry, oddělovače tisíců a měnové jednotky.
+ const amountWidth=(value,unit='')=>money(value).length+unit.length+2;
+ const widths=[2,16,16,9,14,16,16,13,15,16,2];
+ for(const r of selected){
+  widths[1]=Math.max(widths[1],Math.min(255,r.id.length+3));
+  widths[7]=Math.max(widths[7],fmt.format(r.p).length+4);
+ }
+ // Částky i úroky jsou nezáporné, součet pokrývá také jednotlivé řádky.
+ for(const {values:group} of groups){
+  for(let j=1;j<=3;j++)widths[j+3]=Math.max(widths[j+3],amountWidth(group[j]));
+ }
+ widths[5]=Math.max(widths[5],amountWidth(total,' Kč'),amountWidth(cz[3],' Kč'));
+ for(const {values,rate,code,converted} of fx){
+  widths[5]=Math.max(widths[5],amountWidth(values[3],' '+code),amountWidth(rate,' Kč/'+code),amountWidth(converted,' Kč'))
+ }
+ const columns=widths.map((v,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+v+'" customWidth="1"/>').join('');
+ const sh='<worksheet xmlns="'+ns+'"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="B2:J'+finish+'"/><sheetViews><sheetView showGridLines="0" workbookViewId="0"></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>'+columns+'<col min="12" max="16384" width="0" hidden="1" customWidth="1"/></cols><sheetData>'+rows.join('')+'</sheetData><autoFilter ref="B'+headerRow+':J'+last+'"/><mergeCells count="'+merges.length+'">'+merges.join('')+'</mergeCells><pageMargins left="0.25" right="0.25" top="0.25" bottom="0.25" header="0.15" footer="0.15"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="'+(finish<=53?1:0)+'"/></worksheet>';
+ const wb='<workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><sheets><sheet name="'+y+'" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm.Print_Titles" localSheetId="0">&apos;'+y+'&apos;!$1:$'+headerRow+'</definedName><definedName name="_xlnm.Print_Area" localSheetId="0">&apos;'+y+'&apos;!$B$2:$J$'+finish+'</definedName></definedNames><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>';
+ const links=items=>'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+items.map(([type,target],i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+rel+'/'+type+'" Target="'+target+'"/>').join('')+'</Relationships>';
+ const types='<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'+[['workbook','sheet.main'],['styles','styles'],['worksheets/sheet1','worksheet']].map(([path,type])=>'<Override PartName="/xl/'+path+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.'+type+'+xml"/>').join('')+'</Types>';
+ return zip({'[Content_Types].xml':types,'_rels/.rels':links([['officeDocument','xl/workbook.xml']]),'xl/workbook.xml':wb,'xl/_rels/workbook.xml.rels':links([['worksheet','worksheets/sheet1.xml'],['styles','styles.xml']]),'xl/styles.xml':styles,'xl/worksheets/sheet1.xml':sh})
+}
+$('save').onclick=()=>{
+ const values=refresh();if(!values)return;
+ try{
+  const a=document.createElement('a');a.href=URL.createObjectURL(workbook(values));a.download=(demoMode?'Firefish_UKAZKA_':'Firefish_')+$('year').value+'.xlsx';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  $('status').textContent='Připraveno ke stažení: '+a.download
+ }catch(e){$('status').textContent='Export se nezdařil. '+e.message}
+};
+</script></html>
