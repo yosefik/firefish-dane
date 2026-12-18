@@ -6,6 +6,8 @@ Bezplatná aplikace pro přípravu podkladů k českému daňovému přiznání.
 
 Z výpisu investic ve formátu CSV sestaví přehled přijatých úroků za vybraný rok. Výsledek můžete zkontrolovat, upravit a exportovat do Excelu.
 
+[![Ukázkový přehled úroků z investic na Firefish ve čtyřech měnách s možností exportu do Excelu](nahled.png)](https://yosefik.github.io/firefish-dane/)
+
 ## Jak začít
 
 Aplikace funguje přímo v prohlížeči bez instalace. Pokud ji chcete nejprve vyzkoušet bez vlastního výpisu, zvolte **Vyzkoušet na ukázkových datech**.
