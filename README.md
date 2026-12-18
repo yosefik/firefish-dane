@@ -40,6 +40,14 @@ Aplikace určuje rok podle data ukončení investice (`Closed at`) a počítá s
 
 Tato nezávislá aplikace není oficiálním produktem platformy Firefish. Přehled slouží jako informativní podklad a nenahrazuje daňové poradenství.
 
----
+## Autorská práva a podmínky používání
 
-**Bezplatná aplikace · Yosefik**
+© 2026 Yosefik. Všechna práva vyhrazena.
+
+Aplikaci je možné bezplatně používat pro osobní nekomerční účely, a to online i offline.
+
+Bez předchozího souhlasu autora není dovoleno aplikaci ani její upravené verze dále zveřejňovat, distribuovat, prodávat nebo komerčně využívat.
+
+Sdílení odkazu na původní aplikaci je vítáno.
+
+Zákonná oprávnění uživatelů a oprávnění vyplývající z podmínek GitHubu zůstávají nedotčena.
