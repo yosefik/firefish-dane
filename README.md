@@ -42,6 +42,10 @@ Aplikace určuje rok podle data ukončení investice (`Closed at`) a počítá s
 
 Tato nezávislá aplikace není oficiálním produktem platformy Firefish. Přehled slouží jako informativní podklad a nenahrazuje daňové poradenství.
 
+## Hlášení chyb
+
+Chyby a náměty na vylepšení můžete hlásit přes [GitHub Issues](https://github.com/yosefik/firefish-dane/issues). Hlášení jsou veřejná. Nepřikládejte skutečné výpisy investic ani neuvádějte osobní údaje.
+
 ## Autorská práva a podmínky používání
 
 © 2026 Yosefik. Všechna práva vyhrazena.
