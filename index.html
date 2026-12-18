@@ -36,6 +36,10 @@ button,input,select{font:inherit;border:1px solid #c6d6dc;border-radius:9px;padd
 #demoInfo{background:#fff5d8;color:#654408;padding:12px 16px;border-radius:9px;margin-bottom:18px;font-size:14px}
 #hostingNote{margin-top:10px}#hostingNote a{color:#05665e;text-underline-offset:3px}
 .credit{padding:10px 12px;text-align:center;background:#123349;color:white;line-height:20px;font-weight:500;letter-spacing:.025em}.credit b{color:#77e0cb}
+.credit a{color:#b8e4de;text-underline-offset:3px}
+.credit a:hover,.credit a:focus-visible{color:white}
+.creditLinks::before{content:" · "}
+@media(max-width:520px){.creditLinks{display:block;margin-top:5px}.creditLinks::before{content:none}}
 </style>
 <header><div><strong><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#77e0cb" stroke-width="3" stroke-linecap="round"><path d="M4 26V15m8 11V9m8 17V16m8 10V4"/></svg>Firefish | Přehled úroků</strong><a id="offlineLink" href="./index.html" download="firefish-offline.html" title="Uloží čistou aplikaci bez vašich údajů. Stažený soubor otevřete v prohlížeči."><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>Stáhnout pro offline použití</a><span id="offlineState" hidden>Offline verze</span></div></header>
 <main><h1>Přehled úroků z investic</h1><p>Podklad pro sestavení daňového přiznání fyzických osob, které investují mimo rámec podnikání.<br><strong style="display:inline;font-size:inherit;color:#06746b">Podporované měny: CZK, EUR, CHF a PLN</strong></p>
@@ -86,7 +90,7 @@ button,input,select{font:inherit;border:1px solid #c6d6dc;border-radius:9px;padd
 <footer><div class="notes">Exportovaný soubor obsahuje pouze údaje za vybraný rok. Výpočet počítá s nulovými výdaji. Čísla účtů ani adresy peněženek se do souboru neukládají.<div style="margin-top:10px"><em>Tento nástroj je nezávislou aplikací a není oficiálním produktem platformy Firefish. Vygenerovaný přehled slouží pouze jako informativní podklad pro sestavení daňového přiznání a nenahrazuje daňové poradenství. Před podáním daňového přiznání ověřte správnost a úplnost uvedených údajů.</em></div>
 <div id="hostingNote" hidden>Online verze aplikace je provozována prostřednictvím služby GitHub Pages, která z bezpečnostních důvodů zaznamenává IP adresy návštěvníků. Více informací naleznete v <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">zásadách ochrany osobních údajů společnosti GitHub</a>.</div>
 </div>
-<div class="credit">© 2026 <b>Yosefik</b> · Bezplatná aplikace</div></footer>
+<div class="credit">© 2026 <b>Yosefik</b> · Bezplatná aplikace<span class="creditLinks"><a href="https://github.com/yosefik/firefish-dane" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="https://github.com/yosefik/firefish-dane#autorská-práva-a-podmínky-používání" target="_blank" rel="noopener noreferrer">Podmínky používání</a></span></div></footer>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), fmt=new Intl.NumberFormat('cs-CZ',{minimumFractionDigits:2,maximumFractionDigits:2});
